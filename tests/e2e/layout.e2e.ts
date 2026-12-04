@@ -17,11 +17,14 @@ const PAGES = [
 	{ path: '/contact', name: 'Contact', heading: 'Contact Us' }
 ];
 
+// An address with no page, which shows the error page (GGW-16) in the same layout, and its h1.
+const MISSING = { path: '/no-such-page', heading: 'This page has wandered off' };
+
 for (const width of [375, 768, 1280]) {
 	test.describe(`at ${width}px wide`, () => {
 		test.use({ viewport: { width, height: 800 } });
 
-		for (const { path, heading } of PAGES) {
+		for (const { path, heading } of [...PAGES, MISSING]) {
 			test(`${path} shows the header, logo, nav, footer and its heading`, async ({ page }) => {
 				await page.goto(path);
 				const header = page.getByRole('banner');
@@ -85,7 +88,7 @@ for (const width of [375, 768, 1280, 1440, 1920, 2560]) {
 // Every page links the favicon and apple-touch-icon from src/app.html, and loads nothing from the
 // old WordPress site or its hosting (GGW-3).
 
-for (const { path } of PAGES) {
+for (const { path } of [...PAGES, MISSING]) {
 	test(`${path} links a favicon and apple-touch-icon that load`, async ({ page, request }) => {
 		await page.goto(path);
 		for (const rel of ['icon', 'apple-touch-icon']) {
@@ -102,7 +105,7 @@ for (const { path } of PAGES) {
 
 // Every page's text, links included, passes axe's check for WCAG AA's color contrast (GGW-15).
 
-for (const { path } of PAGES) {
+for (const { path } of [...PAGES, MISSING]) {
 	test(`${path} passes axe's color contrast check`, async ({ page }) => {
 		await page.goto(path);
 		const { violations } = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
