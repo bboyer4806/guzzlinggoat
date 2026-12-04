@@ -16,7 +16,9 @@ const COPY = [
 	"Tell us about your business and what you're looking for. We'll reply by email with options and pricing."
 ];
 
-const THANKS = "Thanks! We'll be in touch soon.";
+// The heading and line of the thank-you panel that takes the form's place once it sends.
+const THANKS = 'Thanks! Your inquiry is on its way.';
+const IN_TOUCH = "We'll be in touch soon.";
 const NOT_SENT = "Sorry, your inquiry didn't send. Please try again.";
 const INVALID_EMAIL = 'Enter a valid email address, like name@example.com';
 
@@ -54,6 +56,18 @@ async function send(page: Page, fields: Record<string, string>) {
 	await page.getByRole('button', { name: 'Send inquiry' }).click();
 }
 
+/** The thank-you panel, which its heading names. */
+function thanks(page: Page) {
+	return page.getByRole('region', { name: THANKS, exact: true });
+}
+
+/** Checks that the thank-you panel has taken the form's place. */
+async function expectThanks(page: Page) {
+	await expect(thanks(page).getByRole('heading')).toHaveText(THANKS);
+	await expect(thanks(page).getByRole('paragraph')).toHaveText(IN_TOUCH);
+	await expect(page.locator('form')).toHaveCount(0);
+}
+
 test('/wholesale shows the wholesale copy', async ({ page }) => {
 	await page.goto('/wholesale');
 	for (const text of COPY) await expect(page.getByRole('main')).toContainText(text);
@@ -65,7 +79,7 @@ test('a valid inquiry sends one email with all five fields, then thanks the visi
 	await page.goto('/wholesale');
 	const email = uniqueEmail();
 	await send(page, inquiry(email));
-	await expect(page.getByRole('status')).toHaveText(THANKS);
+	await expectThanks(page);
 	expect(await emailsFrom(email)).toEqual([
 		{
 			from: 'forms@guzzlinggoat.com',
@@ -75,8 +89,23 @@ test('a valid inquiry sends one email with all five fields, then thanks the visi
 			text: `Name: Jane Doe\n\nBusiness name: Goat Hill Cafe\n\nBusiness type: Cafe\n\nEmail: ${email}\n\nMessage: We pour about 200 cups a day.\nWhich sizes do you sell?`
 		}
 	]);
-	// The form is empty, ready for another inquiry.
-	for (const label of Object.keys(EMPTY_ERRORS)) await expect(field(page, label)).toHaveValue('');
+});
+
+test.describe('on a 375x667 phone', () => {
+	test.use({ viewport: { width: 375, height: 667 } });
+
+	test('right after sending, the thank-you is in view and has the focus', async ({ page }) => {
+		// The page's JavaScript moves the focus, so this waits for it to load.
+		await page.goto('/wholesale', { waitUntil: 'networkidle' });
+		await send(page, inquiry(uniqueEmail()));
+		await expect(thanks(page)).toBeFocused();
+		// Its words are in view. The browser scrolls by whole pixels, which can leave a sliver of the
+		// panel's padding past the window's edge.
+		await expect(thanks(page).getByRole('heading')).toBeInViewport({ ratio: 1 });
+		await expect(thanks(page).getByRole('paragraph')).toBeInViewport({ ratio: 1 });
+		// The panel's name is its heading, which a screen reader reads as the focus lands on it.
+		await expect(thanks(page).getByRole('heading')).toHaveText(THANKS);
+	});
 });
 
 for (const [label, error] of Object.entries(EMPTY_ERRORS)) {
@@ -159,12 +188,12 @@ test('only an inquiry that sends counts in Google Analytics, as wholesale_inquir
 	expect(await analyticsEvents(page)).toEqual([]);
 
 	await send(page, { Email: uniqueEmail() });
-	await expect(page.getByRole('status')).toHaveText(THANKS);
+	await expectThanks(page);
 	expect(await analyticsEvents(page)).toEqual(['wholesale_inquiry']);
 });
 
 // A visitor who sends the form before the page's JavaScript loads gets a new page from the server,
-// which fills the form back in.
+// which thanks them, or fills the form back in.
 test.describe('without JavaScript', () => {
 	test.use({ javaScriptEnabled: false });
 
@@ -184,6 +213,12 @@ test.describe('without JavaScript', () => {
 			await expect(field(page, label)).toHaveValue(value);
 		}
 	});
+
+	test('a valid inquiry shows the thank-you instead of the form', async ({ page }) => {
+		await page.goto('/wholesale');
+		await send(page, inquiry(uniqueEmail()));
+		await expectThanks(page);
+	});
 });
 
 test('an inquiry with the hidden honeypot field filled in sends nothing, but still thanks', async ({
@@ -196,6 +231,6 @@ test('an inquiry with the hidden honeypot field filled in sends nothing, but sti
 	await honeypot.evaluate((input: HTMLInputElement) => (input.value = 'https://spam.example'));
 	const email = uniqueEmail();
 	await send(page, inquiry(email));
-	await expect(page.getByRole('status')).toHaveText(THANKS);
+	await expectThanks(page);
 	expect(await emailsFrom(email)).toEqual([]);
 });
