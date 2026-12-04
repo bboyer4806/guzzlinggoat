@@ -19,8 +19,12 @@
 		{ href: '/wholesale', label: 'Wholesale' }
 	];
 
-	// The site's pages take their head tags from src/lib/site.ts.
-	const current = $derived(PAGES.find(({ path }) => path === page.url.pathname));
+	// The site's pages take their head tags from src/lib/site.ts. The error page (+error.svelte) sets
+	// its own title and gets none of them, not even a page's canonical link and link preview when the
+	// error happened at that page's path.
+	const current = $derived(
+		page.error ? undefined : PAGES.find(({ path }) => path === page.url.pathname)
+	);
 
 	// Google Analytics counts visits to guzzlinggoat.com only, not test runs or local development
 	// (GGW-11). The tag starts before any page's code runs, so a page can send an event as it loads.

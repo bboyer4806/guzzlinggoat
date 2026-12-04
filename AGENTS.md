@@ -33,6 +33,9 @@ to an existing compatible Chromium (see `playwright.config.ts`).
 - `src/routes/+layout.svelte` holds what every page shares: the announcement bar, the header (the
   logo, and the nav with Wholesale as its button), the badge pattern (`src/lib/Pattern.svelte`) and
   the footer. Each page is its own route.
+- `src/routes/+error.svelte` is the page for an address with no page, which answers 404, and for any
+  other error, such as a 500. It sits in the same layout, with words that fit the status and links
+  back into the site.
 - A section or copy that more than one page shows is a component in `src/lib/`, such as
   `CallsToAction.svelte`, the Wholesale and Buy buttons, and `Legend.svelte`, the goat legend.
 - `src/app.css` holds the palette (the brand colors plus espresso, cream, red and teal) and the two
@@ -62,7 +65,9 @@ Only guzzlinggoat.com is indexed.
 - `src/lib/site.ts` holds each page's path, title and description. `src/routes/+layout.svelte`
   gives the page its title, description, canonical link and link preview (`og:*`, with photo 25)
   from there, and `/sitemap.xml` lists those pages, all at their guzzlinggoat.com addresses. A new
-  page adds a line there instead of setting its own title.
+  page adds a line there instead of setting its own title. The error page has no path, so it sets
+  its own title, and the layout leaves out those head tags while it shows an error, even at a
+  page's path.
 - On any host but guzzlinggoat.com, such as localhost, `/robots.txt` disallows everything and
   `src/hooks.server.ts` sends `X-Robots-Tag: noindex`. Both check the request's host with
   `onSiteHost` from `src/lib/site.ts`. Tests ask for guzzlinggoat.com and www.guzzlinggoat.com with
