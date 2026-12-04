@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator } from '@playwright/test';
 import { oldHostsRequested, sidewaysOverflow } from './helpers';
 
@@ -96,6 +97,16 @@ for (const { path } of PAGES) {
 
 	test(`${path} loads nothing from the old WordPress hosting`, async ({ page }) => {
 		expect(await oldHostsRequested(page, path)).toEqual([]);
+	});
+}
+
+// Every page's text, links included, passes axe's check for WCAG AA's color contrast (GGW-15).
+
+for (const { path } of PAGES) {
+	test(`${path} passes axe's color contrast check`, async ({ page }) => {
+		await page.goto(path);
+		const { violations } = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
+		expect(violations).toEqual([]);
 	});
 }
 

@@ -60,8 +60,12 @@ p {
 	margin: 0 0 1rem;
 }
 
+/* A link takes the color of the text around it, which meets contrast wherever that text does, and a
+   gold underline marks it. Gold text is 3.8:1 on white and 3.3:1 on cream, under WCAG AA's 4.5:1
+   (GGW-15). */
 a {
-	color: var(--brand);
+	color: inherit;
+	text-decoration-color: var(--brand);
 }
 
 figure {

@@ -40,6 +40,9 @@ to an existing compatible Chromium (see `playwright.config.ts`).
   Use the custom properties rather than color values or font names. A page is a stack of `band`s,
   each running edge to edge, with its content in a `wrap`. The header and footer put their content
   in a `wrap` too, so it lines up with the page's.
+- Text meets WCAG AA's color contrast, which `tests/e2e/layout.e2e.ts` checks on every page with
+  axe. Gold text is under 4.5:1 on white and cream, so a link takes the color of the text around it,
+  with a gold underline. The announcement bar's and footer's links stay gold, 4.8:1 on espresso.
 - The fonts are self-hosted: `src/routes/+layout.svelte` imports their `@fontsource-variable`
   packages.
 - Static files, such as the logo, go in `static/`. `src/app.html` links the favicon and
