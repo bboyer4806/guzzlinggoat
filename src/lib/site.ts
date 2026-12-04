@@ -50,6 +50,12 @@ export const PAGES = [
 		title: 'Contact | Guzzling Goat Coffee',
 		description:
 			"Questions or suggestions about Guzzling Goat Coffee? Send us a message and we'll be in touch soon."
+	},
+	{
+		path: '/privacy',
+		title: 'Privacy Policy | Guzzling Goat Coffee',
+		description:
+			'What the Guzzling Goat Coffee site collects and why: Google Analytics and its cookies, and what the Wholesale and Contact forms send us.'
 	}
 ];
 

@@ -102,7 +102,10 @@
 			</nav>
 		</div>
 	</div>
-	<p class="copyright">© {new Date().getFullYear()} Guzzling Goat</p>
+	<p class="copyright">
+		© {new Date().getFullYear()} Guzzling Goat <span aria-hidden="true">·</span>
+		<a href="/privacy">Privacy Policy</a>
+	</p>
 </footer>
 
 <style>
@@ -232,6 +235,11 @@
 		border-top: 1px solid var(--brand);
 		font-size: 0.875rem;
 		text-align: center;
+	}
+
+	/* Gold, as in the footer's nav: 4.8:1 on espresso. */
+	.copyright a {
+		color: var(--brand);
 	}
 
 	@media (min-width: 48rem) {
