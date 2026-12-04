@@ -113,6 +113,11 @@
 		text-align: center;
 	}
 
+	/* Gold, as in the footer: 4.8:1 on espresso. */
+	.announce a {
+		color: var(--brand);
+	}
+
 	/* Like a band, the header keeps its side padding outside the 80rem wrap, so the logo and nav line
 	   up with the page content (GGW-13). The logo keeps GGW-1's white background. */
 	header {
@@ -159,18 +164,23 @@
 		text-transform: uppercase;
 	}
 
+	/* The links' text stays black, and gold marks the current page and the link under the pointer as
+	   an underline (GGW-15). */
 	header nav a:hover,
 	header nav a[aria-current='page'] {
 		text-decoration: underline;
+		text-decoration-color: var(--brand);
 		text-decoration-thickness: 2px;
 		text-underline-offset: 0.35em;
 	}
 
+	/* The button's underline stays black, since gold wouldn't show on it. */
 	header nav a.cta {
 		padding: 0 0.875rem;
 		border-radius: 0.25rem;
 		background: var(--brand);
 		color: var(--text);
+		text-decoration-color: var(--text);
 	}
 
 	main {
@@ -203,10 +213,12 @@
 		list-style: none;
 	}
 
+	/* Gold is 4.8:1 on espresso. */
 	footer nav a {
 		display: inline-flex;
 		align-items: center;
 		min-height: 44px;
+		color: var(--brand);
 		font-weight: 600;
 	}
 
