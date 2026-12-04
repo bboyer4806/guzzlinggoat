@@ -50,22 +50,24 @@
 </p>
 
 <header>
-	<a class="logo" href="/">
-		<img src="/logo-badge.png" alt="Guzzling Goat Coffee" width="518" height="628" />
-	</a>
-	<nav>
-		<ul>
-			{#each links as { href, label } (href)}
-				<li>
-					<a
-						{href}
-						class:cta={href === '/wholesale'}
-						aria-current={page.url.pathname === href ? 'page' : undefined}>{label}</a
-					>
-				</li>
-			{/each}
-		</ul>
-	</nav>
+	<div class="wrap">
+		<a class="logo" href="/">
+			<img src="/logo-badge.png" alt="Guzzling Goat Coffee" width="518" height="628" />
+		</a>
+		<nav>
+			<ul>
+				{#each links as { href, label } (href)}
+					<li>
+						<a
+							{href}
+							class:cta={href === '/wholesale'}
+							aria-current={page.url.pathname === href ? 'page' : undefined}>{label}</a
+						>
+					</li>
+				{/each}
+			</ul>
+		</nav>
+	</div>
 </header>
 <Pattern />
 
@@ -76,23 +78,25 @@
 <footer>
 	<Pattern />
 	<div class="columns">
-		<div>
-			<p class="statement">Roasted where it's grown.</p>
-			<p>100% Arabica coffee, grown and roasted in Ethiopia, the homeland of coffee.</p>
+		<div class="wrap">
+			<div>
+				<p class="statement">Roasted where it's grown.</p>
+				<p>100% Arabica coffee, grown and roasted in Ethiopia, the homeland of coffee.</p>
+			</div>
+			<div>
+				<p class="eyebrow">Wholesale</p>
+				<p>For cafes, restaurants, offices and retailers.</p>
+				<a class="button" href="/wholesale">Wholesale inquiries</a>
+			</div>
+			<nav aria-label="Footer">
+				<p class="eyebrow">Explore</p>
+				<ul>
+					{#each links as { href, label } (href)}
+						<li><a {href}>{label}</a></li>
+					{/each}
+				</ul>
+			</nav>
 		</div>
-		<div>
-			<p class="eyebrow">Wholesale</p>
-			<p>For cafes, restaurants, offices and retailers.</p>
-			<a class="button" href="/wholesale">Wholesale inquiries</a>
-		</div>
-		<nav aria-label="Footer">
-			<p class="eyebrow">Explore</p>
-			<ul>
-				{#each links as { href, label } (href)}
-					<li><a {href}>{label}</a></li>
-				{/each}
-			</ul>
-		</nav>
 	</div>
 	<p class="copyright">© {new Date().getFullYear()} Guzzling Goat</p>
 </footer>
@@ -109,15 +113,20 @@
 		text-align: center;
 	}
 
-	/* The nav sits beside the logo and wraps onto a second row on a phone, so every link stays on
-	   screen without a menu or sideways scrolling. The logo keeps GGW-1's white background. */
+	/* Like a band, the header keeps its side padding outside the 80rem wrap, so the logo and nav line
+	   up with the page content (GGW-13). The logo keeps GGW-1's white background. */
 	header {
+		padding: 0.75rem var(--gutter);
+		background: var(--bg);
+	}
+
+	/* The nav sits beside the logo and wraps onto a second row on a phone, so every link stays on
+	   screen without a menu or sideways scrolling. */
+	header .wrap {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
 		gap: 1rem;
-		padding: 0.75rem var(--gutter);
-		background: var(--bg);
 	}
 
 	/* Tall enough for the badge's lettering to stay readable on a phone. */
@@ -173,12 +182,15 @@
 		color: var(--bg);
 	}
 
+	/* As in the header, the side padding sits outside the 80rem wrap, so the columns line up with the
+	   page content (GGW-13). The pattern strip and the copyright's border run edge to edge. */
 	.columns {
+		padding: clamp(3rem, 7vw, 5rem) var(--gutter) 2rem;
+	}
+
+	.columns .wrap {
 		display: grid;
 		gap: 2.5rem;
-		max-width: 80rem;
-		margin-inline: auto;
-		padding: clamp(3rem, 7vw, 5rem) var(--gutter) 2rem;
 	}
 
 	.statement {
@@ -207,7 +219,7 @@
 	}
 
 	@media (min-width: 48rem) {
-		.columns {
+		.columns .wrap {
 			grid-template-columns: 2fr 1fr 1fr;
 		}
 	}
