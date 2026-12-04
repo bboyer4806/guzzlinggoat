@@ -17,7 +17,7 @@
 			height="1725"
 			fetchpriority="high"
 		/>
-		<div>
+		<div class="details">
 			<p class="eyebrow">Whole bean coffee</p>
 			<h1>Guzzling Goat Whole Bean Medium Roast Ethiopian Coffee</h1>
 			<p class="lead">Whole bean, medium roast, grown and roasted in Ethiopia.</p>
@@ -85,10 +85,6 @@
 		font-size: clamp(2rem, 1.4rem + 2.4vw, 3.25rem);
 	}
 
-	.product .photo {
-		margin-bottom: 2rem;
-	}
-
 	.specs {
 		display: grid;
 		grid-template-columns: 1fr 1fr;
@@ -129,8 +125,34 @@
 		object-position: 50% 20%;
 	}
 
-	@media (min-width: 48rem) {
+	/* On a phone, the photo and the specs come after the Buy button, so the button shows as the page
+	   loads, without scrolling (GGW-17). The details' children join the product's column, so the
+	   photo can go between them. From 48rem up, the photo sits beside the details. */
+	@media (width < 48rem) {
+		.product {
+			display: flex;
+			flex-direction: column;
+		}
+
+		.details {
+			display: contents;
+		}
+
 		.product .photo,
+		.specs {
+			order: 1;
+		}
+
+		.product .photo {
+			margin-top: 2rem;
+		}
+
+		.specs {
+			margin-bottom: 0;
+		}
+	}
+
+	@media (min-width: 48rem) {
 		.cream .photo {
 			margin: 0;
 		}
