@@ -89,10 +89,12 @@ Site Kit setup.
 
 A form posts to the action in its page's `+page.server.ts`. The action checks the fields with a zod
 schema through `parseForm` from `src/lib/server/forms.ts`, whose `required` and `email` rules hold
-the messages that say what to fix, then emails them (see Email). The form has `novalidate`, so those
-messages are the only ones visitors see, and each field is a `src/lib/Field.svelte`, which shows its
-message under it. `use:enhance={focusFirstError}` (`src/lib/focusFirstError.ts`) then moves the
-focus to the first field to fix.
+the messages that say what to fix, then emails them (see Email) and returns `sent`. The form has
+`novalidate`, so those messages are the only ones visitors see, and each field is a
+`src/lib/Field.svelte`, which shows its message under it. Once the form has sent, the page shows
+`src/lib/Thanks.svelte`, a thank-you panel, in its place, with or without JavaScript.
+`use:enhance={focusResult}` (`src/lib/focusResult.ts`) then moves the focus to the panel, or to the
+first field to fix.
 
 ## Email
 

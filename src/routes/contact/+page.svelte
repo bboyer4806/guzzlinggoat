@@ -2,8 +2,9 @@
 	import { enhance } from '$app/forms';
 	import { sendEvent } from '#lib/analytics.ts';
 	import Field from '#lib/Field.svelte';
-	import { focusFirstError } from '#lib/focusFirstError.ts';
+	import { focusResult } from '#lib/focusResult.ts';
 	import Honeypot from '#lib/Honeypot.svelte';
+	import Thanks from '#lib/Thanks.svelte';
 
 	let { form } = $props();
 
@@ -26,50 +27,52 @@
 				Interested in carrying Guzzling Goat at your business? Visit our
 				<a href="/wholesale">Wholesale</a> page.
 			</p>
-			<form method="POST" novalidate use:enhance={focusFirstError}>
-				<div class="names">
+			{#if form?.sent}
+				<Thanks heading="Thanks! Your message is on its way." />
+			{:else}
+				<form method="POST" novalidate use:enhance={focusResult}>
+					<div class="names">
+						<Field
+							label="First name"
+							name="firstName"
+							autocomplete="given-name"
+							required
+							value={form?.values?.firstName}
+							error={form?.errors?.firstName}
+						/>
+						<Field
+							label="Last name (optional)"
+							name="lastName"
+							autocomplete="family-name"
+							value={form?.values?.lastName}
+						/>
+					</div>
 					<Field
-						label="First name"
-						name="firstName"
-						autocomplete="given-name"
+						label="Email"
+						name="email"
+						type="email"
+						autocomplete="email"
 						required
-						value={form?.values?.firstName}
-						error={form?.errors?.firstName}
+						value={form?.values?.email}
+						error={form?.errors?.email}
 					/>
 					<Field
-						label="Last name (optional)"
-						name="lastName"
-						autocomplete="family-name"
-						value={form?.values?.lastName}
+						label="Message"
+						name="message"
+						multiline
+						required
+						value={form?.values?.message}
+						error={form?.errors?.message}
 					/>
-				</div>
-				<Field
-					label="Email"
-					name="email"
-					type="email"
-					autocomplete="email"
-					required
-					value={form?.values?.email}
-					error={form?.errors?.email}
-				/>
-				<Field
-					label="Message"
-					name="message"
-					multiline
-					required
-					value={form?.values?.message}
-					error={form?.errors?.message}
-				/>
-				<Honeypot />
-				{#if form?.sent}
-					<p class="status" role="status">Thanks! We'll be in touch soon.</p>
-				{:else if form?.sendFailed}
-					<p class="status failed" role="alert">
-						Sorry, your message didn't send. Please try again.
-					</p>
-				{/if}
-				<button>Send message</button>
-			</form>
+					<Honeypot />
+					{#if form?.sendFailed}
+						<p class="status failed" role="alert">
+							Sorry, your message didn't send. Please try again.
+						</p>
+					{/if}
+					<button>Send message</button>
+				</form>
+			{/if}
 		</div>
 		<figure>
 			<img
