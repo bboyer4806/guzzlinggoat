@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator } from '@playwright/test';
 import { oldHostsRequested, sidewaysOverflow } from './helpers';
 
 // Every page shows the header, nav and footer from src/routes/+layout.svelte (GGW-1).
@@ -53,6 +53,34 @@ test('the logo goes to the home page', async ({ page }) => {
 	).toBeVisible();
 });
 
+// The logo and nav, and the footer's columns, line up with the page content, a column at most
+// 1,280px wide in the middle of the window (GGW-13).
+
+for (const width of [375, 768, 1280, 1440, 1920, 2560]) {
+	test.describe(`at ${width}px wide`, () => {
+		test.use({ viewport: { width, height: 800 } });
+
+		test('/ lines up the header and footer with the page content', async ({ page }) => {
+			await page.goto('/');
+			// The fonts set where the nav wraps, so measure after they've loaded.
+			await page.evaluate(async () => {
+				await document.fonts.ready;
+			});
+			const content = await edges(page.getByRole('main').locator('.wrap').first());
+			const header = page.getByRole('banner');
+			const logo = await edges(header.getByRole('img', { name: 'Guzzling Goat Coffee' }));
+			const wholesale = await edges(header.getByRole('link', { name: 'Wholesale', exact: true }));
+			const columns = page.getByRole('contentinfo').locator('.wrap > *');
+			expect(logo.left, 'logo').toBe(content.left);
+			expect(wholesale.right, 'Wholesale button').toBe(content.right);
+			expect((await edges(columns.first())).left, 'first footer column').toBe(content.left);
+			expect((await edges(columns.last())).right, 'last footer column').toBe(content.right);
+			// The page content stays where it was before the header and footer moved to line up.
+			if (width === 1920) expect(content).toEqual({ left: 320, right: 1600 });
+		});
+	});
+}
+
 // Every page links the favicon and apple-touch-icon from src/app.html, and loads nothing from the
 // old WordPress site or its hosting (GGW-3).
 
@@ -69,4 +97,10 @@ for (const { path } of PAGES) {
 	test(`${path} loads nothing from the old WordPress hosting`, async ({ page }) => {
 		expect(await oldHostsRequested(page, path)).toEqual([]);
 	});
+}
+
+/** Where an element starts and ends, in pixels from the left edge of the window. */
+async function edges(locator: Locator) {
+	const box = (await locator.boundingBox())!;
+	return { left: box.x, right: box.x + box.width };
 }

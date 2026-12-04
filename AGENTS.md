@@ -38,7 +38,8 @@ to an existing compatible Chromium (see `playwright.config.ts`).
 - `src/app.css` holds the palette (the brand colors plus espresso, cream, red and teal) and the two
   fonts as CSS custom properties, and the button, form and page layout styles every page shares.
   Use the custom properties rather than color values or font names. A page is a stack of `band`s,
-  each running edge to edge, with its content in a `wrap`.
+  each running edge to edge, with its content in a `wrap`. The header and footer put their content
+  in a `wrap` too, so it lines up with the page's.
 - The fonts are self-hosted: `src/routes/+layout.svelte` imports their `@fontsource-variable`
   packages.
 - Static files, such as the logo, go in `static/`. `src/app.html` links the favicon and
