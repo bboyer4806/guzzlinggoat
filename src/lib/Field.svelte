@@ -5,8 +5,8 @@
 		label: string;
 		name: string;
 		/**
-		 * What the visitor typed, which the form's action sends back when it doesn't go through. Left
-		 * undefined before that, so the page doesn't wipe what they type while it's still loading.
+		 * What the visitor entered, which the form's action sends back when it doesn't go through. Left
+		 * undefined before that, so the page doesn't wipe what they enter while it's still loading.
 		 */
 		value?: string;
 		/** The action's message saying what to fix (src/lib/server/forms.ts). */
@@ -16,6 +16,8 @@
 		required?: boolean;
 		/** A textarea, for longer text such as a message. */
 		multiline?: boolean;
+		/** A dropdown of these choices, in place of a text box. */
+		options?: readonly string[];
 	}
 
 	let {
@@ -26,7 +28,8 @@
 		type = 'text',
 		autocomplete,
 		required = false,
-		multiline = false
+		multiline = false,
+		options
 	}: Props = $props();
 
 	// Ties the message to the field, so a screen reader reads it with the label.
@@ -37,7 +40,20 @@
 <div>
 	<label>
 		{label}
-		{#if multiline}
+		{#if options}
+			<select
+				{name}
+				{required}
+				{value}
+				aria-invalid={error ? 'true' : undefined}
+				aria-describedby={errorId}
+			>
+				<option value="">Choose one</option>
+				{#each options as option (option)}
+					<option>{option}</option>
+				{/each}
+			</select>
+		{:else if multiline}
 			<textarea
 				{name}
 				{required}

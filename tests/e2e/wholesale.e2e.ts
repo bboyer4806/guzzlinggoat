@@ -16,6 +16,29 @@ const COPY = [
 	"Tell us about your business and what you're looking for. We'll reply by email with options and pricing."
 ];
 
+/** What a business would get, from Brian (GGW-20), each as its heading and what it says. */
+const TERMS = [
+	{
+		heading: 'Flexible to work with',
+		text: "Every business is different. Tell us what yours needs, and we'll work out what fits."
+	},
+	{
+		heading: 'Fresh from Ethiopia',
+		text: 'Our roasted coffee is air-shipped straight from Ethiopia, which keeps it fresh.'
+	},
+	{
+		heading: 'Ships anywhere in the US',
+		text: 'Because it comes by air, it ships anywhere in the United States. Outside the US? Ask us about international orders.'
+	},
+	{
+		heading: 'Samples available',
+		text: 'Want to taste it first? Ask for samples in your inquiry.'
+	}
+];
+
+/** Business type's choices, after the dropdown's prompt (GGW-20). */
+const BUSINESS_TYPES = ['Cafes and coffee shops', 'Restaurants', 'Offices', 'Retailers', 'Other'];
+
 // The heading and line of the thank-you panel that takes the form's place once it sends.
 const THANKS = 'Thanks! Your inquiry is on its way.';
 const IN_TOUCH = "We'll be in touch soon.";
@@ -26,7 +49,7 @@ const INVALID_EMAIL = 'Enter a valid email address, like name@example.com';
 const EMPTY_ERRORS = {
 	Name: 'Enter your name',
 	'Business name': 'Enter your business name',
-	'Business type': 'Enter your business type',
+	'Business type': 'Choose your business type',
 	Email: 'Enter your email address',
 	Message: 'Enter a message'
 };
@@ -36,18 +59,24 @@ function inquiry(email: string) {
 	return {
 		Name: 'Jane Doe',
 		'Business name': 'Goat Hill Cafe',
-		'Business type': 'Cafe',
+		'Business type': 'Cafes and coffee shops',
 		Email: email,
 		Message: 'We pour about 200 cups a day.\nWhich sizes do you sell?'
 	};
 }
 
+/** Business type is a dropdown, and the other fields are text boxes. */
 function field(page: Page, label: string) {
-	return page.getByRole('textbox', { name: label, exact: true });
+	const role = label === 'Business type' ? 'combobox' : 'textbox';
+	return page.getByRole(role, { name: label, exact: true });
 }
 
+/** Fills in each field, choosing Business type's value from its dropdown. */
 async function fill(page: Page, fields: Record<string, string>) {
-	for (const [label, value] of Object.entries(fields)) await field(page, label).fill(value);
+	for (const [label, value] of Object.entries(fields)) {
+		if (label === 'Business type') await field(page, label).selectOption(value);
+		else await field(page, label).fill(value);
+	}
 }
 
 /** Fills in the form and sends it. */
@@ -73,6 +102,55 @@ test('/wholesale shows the wholesale copy', async ({ page }) => {
 	for (const text of COPY) await expect(page.getByRole('main')).toContainText(text);
 });
 
+test('/wholesale says what a business would get, above the inquiry form', async ({ page }) => {
+	await page.goto('/wholesale');
+	await expect(
+		page.getByRole('heading', { level: 2, name: 'What you can expect', exact: true })
+	).toBeVisible();
+	const form = (await page.locator('form').boundingBox())!;
+	for (const { heading, text } of TERMS) {
+		const term = page.getByRole('listitem').filter({ hasText: heading });
+		await expect(term.getByRole('heading', { level: 3 })).toHaveText(heading);
+		await expect(term.getByRole('paragraph')).toHaveText(text);
+		const box = (await term.boundingBox())!;
+		expect(box.y + box.height, heading).toBeLessThan(form.y);
+	}
+});
+
+// Brian keeps what the page says about wholesale general (GGW-20).
+test('/wholesale names no bag sizes, minimum orders, lead times or prices', async ({ page }) => {
+	await page.goto('/wholesale');
+	const text = await page.locator('body').innerText();
+	expect(text, 'bag size').not.toMatch(/\d\s*(lbs?|pounds?|oz|ounces?|kg|grams?)\b/i);
+	expect(text, 'minimum order').not.toMatch(/minimum/i);
+	expect(text, 'lead time').not.toMatch(/lead time|\d\s*(business\s+)?(days?|weeks?|months?)\b/i);
+	expect(text, 'price').not.toMatch(/\$/);
+});
+
+test('Business type is a choice of the businesses the page lists, or Other', async ({ page }) => {
+	await page.goto('/wholesale');
+	await expect(field(page, 'Business type').locator('option')).toHaveText([
+		'Choose one',
+		...BUSINESS_TYPES
+	]);
+});
+
+test('a business type the dropdown does not offer says to choose one and sends nothing', async ({
+	page
+}) => {
+	await page.goto('/wholesale');
+	// Only a bot or an altered page sends a choice the dropdown doesn't offer, so the test adds one.
+	await field(page, 'Business type').evaluate((select: HTMLSelectElement) =>
+		select.add(new Option('Hotels'))
+	);
+	const email = uniqueEmail();
+	await send(page, { ...inquiry(email), 'Business type': 'Hotels' });
+	await expect(field(page, 'Business type')).toHaveAccessibleDescription(
+		EMPTY_ERRORS['Business type']
+	);
+	expect(await emailsFrom(email)).toEqual([]);
+});
+
 test('a valid inquiry sends one email with all five fields, then thanks the visitor', async ({
 	page
 }) => {
@@ -86,7 +164,7 @@ test('a valid inquiry sends one email with all five fields, then thanks the visi
 			to: 'bboyer@webpyro.com',
 			reply_to: email,
 			subject: `Wholesale inquiry from ${email}`,
-			text: `Name: Jane Doe\n\nBusiness name: Goat Hill Cafe\n\nBusiness type: Cafe\n\nEmail: ${email}\n\nMessage: We pour about 200 cups a day.\nWhich sizes do you sell?`
+			text: `Name: Jane Doe\n\nBusiness name: Goat Hill Cafe\n\nBusiness type: Cafes and coffee shops\n\nEmail: ${email}\n\nMessage: We pour about 200 cups a day.\nWhich sizes do you sell?`
 		}
 	]);
 });
