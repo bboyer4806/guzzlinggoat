@@ -76,6 +76,31 @@ test('the logo goes to the home page', async ({ page }) => {
 	).toBeVisible();
 });
 
+// The header logo's file is under 30 KB, with at least 3 pixels for each pixel it's shown at, so it
+// looks sharp on a 3x phone screen and on desktop (GGW-19). The header shows it biggest on the
+// widest windows, so a file sharp there is sharp on a phone too.
+
+test.describe('at 2560px wide', () => {
+	test.use({ viewport: { width: 2560, height: 800 } });
+
+	test('the header logo is under 30 KB and sharp on a 3x screen', async ({ page, request }) => {
+		await page.goto('/');
+		const logo = page.getByRole('banner').getByRole('img', { name: 'Guzzling Goat Coffee' });
+		const { src, natural, shown } = await logo.evaluate(async (img: HTMLImageElement) => {
+			await img.decode();
+			const { width, height } = img.getBoundingClientRect();
+			return {
+				src: img.currentSrc,
+				natural: { width: img.naturalWidth, height: img.naturalHeight },
+				shown: { width, height }
+			};
+		});
+		expect((await (await request.get(src)).body()).length, 'file size').toBeLessThan(30_000);
+		expect(natural.width, 'width').toBeGreaterThanOrEqual(3 * shown.width);
+		expect(natural.height, 'height').toBeGreaterThanOrEqual(3 * shown.height);
+	});
+});
+
 // The logo and nav, and the footer's columns, line up with the page content, a column at most
 // 1,280px wide in the middle of the window (GGW-13).
 

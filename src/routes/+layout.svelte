@@ -56,7 +56,7 @@
 <header>
 	<div class="wrap">
 		<a class="logo" href="/">
-			<img src="/logo-badge.png" alt="Guzzling Goat Coffee" width="518" height="628" />
+			<img src="/logo-badge.webp" alt="Guzzling Goat Coffee" width="259" height="314" />
 		</a>
 		<nav>
 			<ul>
@@ -141,7 +141,8 @@
 		gap: 1rem;
 	}
 
-	/* Tall enough for the badge's lettering to stay readable on a phone. */
+	/* Tall enough for the badge's lettering to stay readable on a phone. The file is 3x the tallest
+	   it's shown, 104px, so it's sharp on a 3x screen (GGW-19). */
 	.logo img {
 		display: block;
 		height: clamp(4.5rem, 3.5rem + 3vw, 6.5rem);

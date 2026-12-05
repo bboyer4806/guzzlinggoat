@@ -54,6 +54,8 @@ to an existing compatible Chromium (see `playwright.config.ts`).
   packages.
 - Static files, such as the logo, go in `static/`. `src/app.html` links the favicon and
   apple-touch-icon, both made from the logo badge.
+- The header logo is `static/logo-badge.webp`: WebP, 3x the largest size the header shows it
+  (86x104 px), so it's sharp on a 3x screen, and under 30 KB.
 - Site photos are in `static/photos/`: WebP, at most 1600 px wide and under 300 KB, named by number
   and description (for example `25-bag-on-burlap.webp`). Pages pick from them. 25 and 27 also have
   `-large` versions made from their originals (wider than 1600 px, under 1 MB) for full-width
