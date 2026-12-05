@@ -36,6 +36,10 @@ to an existing compatible Chromium (see `playwright.config.ts`).
 - `src/routes/+error.svelte` is the page for an address with no page, which answers 404, and for any
   other error, such as a 500. It sits in the same layout, with words that fit the status and links
   back into the site.
+- `src/routes/privacy/+page.svelte` is the privacy policy that Google's Analytics terms require, and
+  every page's footer links to it. It says what the site collects and why: Google Analytics and its
+  cookies, what the forms collect, and that they're emailed through Resend. A change to what the site
+  collects, such as a new form field, analytics event or cookie, updates it.
 - A section or copy that more than one page shows is a component in `src/lib/`, such as
   `CallsToAction.svelte`, the Wholesale and Buy buttons, and `Legend.svelte`, the goat legend.
 - `src/app.css` holds the palette (the brand colors plus espresso, cream, red and teal) and the two
