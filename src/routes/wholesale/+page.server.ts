@@ -4,11 +4,12 @@ import { HONEYPOT_FIELD } from '#lib/Honeypot.svelte';
 import { sendSubmission } from '#lib/server/email.ts';
 import { email, parseForm, required } from '#lib/server/forms.ts';
 import type { Actions } from './$types';
+import { BUSINESS_TYPES } from './businessTypes.ts';
 
 const Inquiry = z.object({
 	name: required('Enter your name'),
 	business: required('Enter your business name'),
-	businessType: required('Enter your business type'),
+	businessType: z.enum(BUSINESS_TYPES, 'Choose your business type'),
 	email,
 	message: required('Enter a message')
 });

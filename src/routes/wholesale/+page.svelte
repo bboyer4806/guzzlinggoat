@@ -5,6 +5,7 @@
 	import { focusResult } from '#lib/focusResult.ts';
 	import Honeypot from '#lib/Honeypot.svelte';
 	import Thanks from '#lib/Thanks.svelte';
+	import { BUSINESS_TYPES } from './businessTypes.ts';
 
 	let { form } = $props();
 
@@ -92,6 +93,36 @@
 	</div>
 </section>
 
+<!-- What a business would get, from Brian (GGW-20). It stays general: no bag sizes, minimum orders,
+     lead times or prices. -->
+<section class="band cream">
+	<div class="wrap">
+		<p class="eyebrow">Working with us</p>
+		<h2>What you can expect</h2>
+		<ul class="benefits">
+			<li>
+				<h3>Flexible to work with</h3>
+				<p>Every business is different. Tell us what yours needs, and we'll work out what fits.</p>
+			</li>
+			<li>
+				<h3>Fresh from Ethiopia</h3>
+				<p>Our roasted coffee is air-shipped straight from Ethiopia, which keeps it fresh.</p>
+			</li>
+			<li>
+				<h3>Ships anywhere in the US</h3>
+				<p>
+					Because it comes by air, it ships anywhere in the United States. Outside the US? Ask us
+					about international orders.
+				</p>
+			</li>
+			<li>
+				<h3>Samples available</h3>
+				<p>Want to taste it first? Ask for samples in your inquiry.</p>
+			</li>
+		</ul>
+	</div>
+</section>
+
 <section class="band espresso" id="inquiry">
 	<div class="wrap split inquiry">
 		<div>
@@ -125,6 +156,7 @@
 				<Field
 					label="Business type"
 					name="businessType"
+					options={BUSINESS_TYPES}
 					required
 					value={form?.values?.businessType}
 					error={form?.errors?.businessType}
@@ -168,7 +200,9 @@
 		margin-top: 2.5rem;
 	}
 
-	.clients {
+	/* White cards on the cream bands, each topped with a gold rule. */
+	.clients,
+	.benefits {
 		display: grid;
 		gap: 1rem;
 		margin: 0;
@@ -176,11 +210,23 @@
 		list-style: none;
 	}
 
-	.clients li {
+	.clients li,
+	.benefits li {
 		padding: 1.5rem;
 		border-top: 4px solid var(--brand);
 		background: var(--bg);
+	}
+
+	.clients li {
 		font: 800 1.5rem/1.2 var(--font-heading);
+	}
+
+	.benefits {
+		margin-top: 2.5rem;
+	}
+
+	.benefits p {
+		margin: 0;
 	}
 
 	.number {
@@ -238,6 +284,10 @@
 
 		.clients {
 			grid-template-columns: repeat(4, 1fr);
+		}
+
+		.benefits {
+			grid-template-columns: repeat(2, 1fr);
 		}
 
 		.reasons {
