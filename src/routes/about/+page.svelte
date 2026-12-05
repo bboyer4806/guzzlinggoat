@@ -9,12 +9,16 @@
 			<p class="eyebrow">Our story</p>
 			<h1>About Us</h1>
 			<Legend />
+			<!-- Why Guzzling Goat started, in Brian's words. -->
+			<p>
+				We discovered that Ethiopian coffee roasted at the source has a unique, powerful flavor
+				unlike anything else you can find in the United States.
+			</p>
 			<p>
 				Guzzling Goat Coffee is made from 100% Arabica coffee grown and roasted in the homeland of
 				coffee: Ethiopia. The coffee beans are hand selected by a local expert born and raised in
 				Ethiopia. Unlike most other coffees, Guzzling Goat Coffee is actually roasted in Ethiopia
-				using processes that have been perfected over many generations. Experience the
-				energy-boosting flavor that only the homeland of coffee can provide.
+				using processes that have been perfected over many generations.
 			</p>
 		</div>
 		<img
